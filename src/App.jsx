@@ -14,6 +14,7 @@ import Banks from "./pages/Banks";
 import Admin from "./pages/Admin";
 import ModulePage from "./pages/ModulePage";
 import PortalLayout from "./PortalLayout";
+import Invoices from "./pages/Invoices";
 
 // Menu follows the client's final portal menu, in the same order
 const PORTAL = {
@@ -47,10 +48,9 @@ const PORTAL = {
       features={["Bank payouts", "Expenses", "Receivables and payables", "Commission and payment status", "Monthly accounts and MIS reports"]} />,
   },
   "/invoice": {
-    label: "Invoice",
-    el: <ModulePage title="Invoice" summary="Invoices for customers and DSA partners."
-      features={["Customer invoices", "DSA invoices", "Invoice PDF generation", "Payment status"]} />,
-  },
+  label: "Invoices",
+  el: <Invoices />,
+},
   "/banks": { label: "Banks", el: <Banks /> },
   "/policies": { label: "Bank Policies", el: <BankPolicies /> },
   "/recommendation": { label: "Bank Recommendation", el: <Recommendation /> },
@@ -72,7 +72,17 @@ const PORTAL = {
 // Which pages each staff role may open
 const ACCESS = {
   admin: "all",
-  employee: ["/dashboard", "/crm", "/customers", "/loans", "/banks", "/recommendation", "/dsa", "/reports"],
+  employee: [
+    "/dashboard",
+    "/crm",
+    "/customers",
+    "/loans",
+    "/invoice",
+    "/banks",
+    "/recommendation",
+    "/dsa",
+    "/reports"
+  ],
 };
 const getRoute = () => window.location.hash.replace("#", "") || "/";
 const readUser = () => {
