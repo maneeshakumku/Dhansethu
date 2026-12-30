@@ -1,227 +1,70 @@
 import Logo from "../Logo";
-export default function Home({ signedIn }) {
-  return (
-    <div
-      style={{
-        fontFamily: "Inter, Arial, sans-serif",
-        background: "#f8fafc",
-        minHeight: "100vh",
-      }}
-    >
-      {/* NAVBAR */}
-      <nav
-        style={{
-          background: "#0a1f4d",
-          color: "white",
-          padding: "16px 32px",
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          flexWrap: "wrap",
-        }}
-      >
-        <Logo />
+import "./Home.css";
 
-        <div
-          style={{
-            display: "flex",
-            gap: "20px",
-            flexWrap: "wrap",
-          }}
-        >
-          {[
-            ["CRM", "#/crm"],
-            ["Loans", "#/loans"],
-            ["Reports", "#/reports"],
-          ].map(([label, href]) => (
-            <a key={label} href={href} style={{ color: "white", textDecoration: "none" }}>
-              {label}
-            </a>
-          ))}
-          <a
-            href={signedIn ? "#/dashboard" : "#/login"}
-            style={{ color: "#e3c15a", textDecoration: "none", fontWeight: 600 }}
-          >
+const services = [
+  ["⌂", "Home Loans", "Explore financing options for a new home."],
+  ["▤", "Loan Against Property", "Financing against eligible property."],
+  ["▥", "Business Loans", "Options to support business needs."],
+  ["◇", "Personal Loans", "Financing for personal goals."],
+];
+
+export default function Home({ signedIn = false }) {
+  const jump = (id) => (event) => {
+    event.preventDefault();
+    document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  return (
+    <div className="ds-home">
+      <header className="ds-public-nav">
+        <a href="#/" aria-label="Dhan Setu home"><Logo /></a>
+        <nav aria-label="Homepage navigation">
+          <a href="#services" onClick={jump("services")}>Loan Services</a>
+          <a href="#contact" onClick={jump("contact")}>Contact</a>
+          <a className="ds-login" href={signedIn ? "#/dashboard" : "#/login"}>
             {signedIn ? "Dashboard" : "Staff Login"}
           </a>
-        </div>
-      </nav>
+        </nav>
+      </header>
 
-      {/* HERO */}
-      <section
-        style={{
-          background: "linear-gradient(135deg,#0a1f4d,#13307a)",
-          color: "white",
-          textAlign: "center",
-          padding: "100px 20px",
-        }}
-      >
-        <h1
-          style={{
-            fontSize: "clamp(2.5rem, 6vw, 4.5rem)",
-            marginBottom: "16px",
-          }}
-        >
-          Dhan Setu
-        </h1>
-
-        <h2
-          style={{
-            fontSize: "clamp(1.2rem, 2vw, 2rem)",
-            marginBottom: "20px",
-          }}
-        >
-          Bridging Your Financial Dreams
-        </h2>
-
-        <p
-          style={{
-            maxWidth: "800px",
-            margin: "auto",
-            lineHeight: "1.8",
-            fontSize: "18px",
-          }}
-        >
-          Manage Leads, Customers, KYC, Loans, HR,
-          Accounts, Bank Policies and DSA Operations
-          from one unified platform.
-        </p>
-
-        <div style={{ marginTop: "30px" }}>
-          <button
-            onClick={() => (window.location.hash = "#/login")}
-            style={{
-              background: "#e3c15a",
-              color: "#0a1f4d",
-              border: "none",
-              padding: "14px 28px",
-              borderRadius: "10px",
-              marginRight: "10px",
-              cursor: "pointer",
-              fontWeight: "600",
-            }}
-          >
-            Book Demo
-          </button>
-
-          <button
-            onClick={() =>
-              document.getElementById("modules")?.scrollIntoView({ behavior: "smooth" })
-            }
-            style={{
-              background: "transparent",
-              color: "white",
-              border: "2px solid white",
-              padding: "14px 28px",
-              borderRadius: "10px",
-              cursor: "pointer",
-            }}
-          >
-            Learn More
-          </button>
-        </div>
-      </section>
-
-      {/* KPI CARDS */}
-      <section
-        style={{
-          padding: "60px 20px",
-        }}
-      >
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns:
-              "repeat(auto-fit,minmax(220px,1fr))",
-            gap: "20px",
-            maxWidth: "1200px",
-            margin: "auto",
-          }}
-        >
-          {[
-            ["1250+", "Total Leads"],
-            ["820+", "Customers"],
-            ["450+", "Loans Processed"],
-            ["₹12.5 Cr", "Disbursement Value"],
-          ].map(([number, label]) => (
-            <div
-              key={label}
-              style={{
-                background: "white",
-                padding: "25px",
-                borderRadius: "16px",
-                boxShadow: "0 5px 15px rgba(0,0,0,0.08)",
-              }}
-            >
-              <h2 style={{ color: "#a8841a" }}>
-                {number}
-              </h2>
-              <p>{label}</p>
+      <main>
+        <section className="ds-hero">
+          <div className="ds-hero-text">
+            <span className="ds-kicker">DHAN SETU LOAN SERVICES</span>
+            <h1>Your Ambitions Deserve a <em>Stronger Financial Future.</em></h1>
+            <p>From home ownership to business growth, explore loan solutions with guidance at every step.</p>
+            <div className="ds-actions">
+              <a className="ds-btn ds-gold" href="#services" onClick={jump("services")}>Explore Loan Solutions</a>
+              <a className="ds-btn ds-outline" href="#contact" onClick={jump("contact")}>Speak to an Adviser</a>
             </div>
-          ))}
-        </div>
-      </section>
+          </div>
+          <div className="ds-hero-photo"><img src="/images/home-hero.png" alt="Illustrative family outside a modern home" /></div>
+        </section>
 
-      {/* FEATURES */}
-      <section
-        id="modules"
-        style={{
-          padding: "60px 20px",
-          textAlign: "center",
-        }}
-      >
-        <h2>Platform Modules</h2>
+        <section className="ds-services" id="services">
+          <h2>Financial Solutions for Every Milestone</h2>
+          <div className="ds-service-grid">
+            {services.map(([icon, title, text]) => (
+              <article className="ds-service" key={title}>
+                <span className="ds-icon" aria-hidden="true">{icon}</span>
+                <h3>{title}</h3><p>{text}</p>
+              </article>
+            ))}
+          </div>
+        </section>
 
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns:
-              "repeat(auto-fit,minmax(260px,1fr))",
-            gap: "20px",
-            maxWidth: "1200px",
-            margin: "40px auto",
-          }}
-        >
-          {[
-            "CRM & Lead Management",
-            "Loan Processing",
-            "Customer KYC",
-            "HR & Payroll",
-            "Accounts & Invoices",
-            "Bank Policy Management",
-            "DSA Management",
-            "Business Reports",
-          ].map((item) => (
-            <div
-              key={item}
-              style={{
-                background: "white",
-                padding: "25px",
-                borderRadius: "16px",
-                boxShadow: "0 5px 15px rgba(0,0,0,0.08)",
-              }}
-            >
-              <h3>{item}</h3>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* FOOTER */}
-      <footer
-        style={{
-          background: "#0a1f4d",
-          color: "white",
-          textAlign: "center",
-          padding: "30px",
-        }}
-      >
-        <Logo size={44} />
-        <p style={{ marginBottom: 4 }}>8-3-315/7/1, B R Raju Building, Maruthi Nagar, Yousufguda, Hyderabad, Telangana – 500045</p>
-        <p style={{ margin: 4 }}>+91 6300988789 · dhansetuloanservicespvtltd@gmail.com</p>
-        <p style={{ margin: 4, opacity: 0.7, fontSize: "13px" }}>
-          Loan approval, interest rates and terms are subject to applicable lender eligibility and policies.
-        </p>
+        <section className="ds-contact" id="contact">
+          <div><h2>Let's Talk About Your Financial Goals</h2><p>Our team can discuss available loan options and next steps.</p></div>
+          <div className="ds-actions">
+            <a className="ds-btn ds-gold" href="tel:+916300988789">Call +91 6300988789</a>
+            <a className="ds-btn ds-outline" href="mailto:dhansetuloanservicespvtltd@gmail.com?subject=Dhan%20Setu%20Loan%20Enquiry">Email an Adviser</a>
+          </div>
+        </section>
+      </main>
+      <footer className="ds-footer">
+        <p>8-3-315/7/1, B R Raju Building, Maruthi Nagar, Yousufguda, Hyderabad, Telangana – 500045</p>
+        <p>Loan approval, rates and terms depend on lender eligibility and policies.</p>
+        <small>Visual in this file was generated with Microsoft Copilot.</small>
       </footer>
     </div>
   );
