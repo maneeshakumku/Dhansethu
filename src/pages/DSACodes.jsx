@@ -14,21 +14,42 @@ const columns = [
   ["manager", "Manager"],
 ];
 
+const emptyRecord = () => ({
+  code: "",
+  name: "",
+  state: "",
+  district: "",
+  city: "",
+  branch: "",
+  bank: "",
+  product: "",
+  manager: "",
+  active: true,
+});
+
 const buttonStyle = {
-  padding: "9px 14px",
+  padding: "6px 10px",
   border: "none",
-  borderRadius: "8px",
+  borderRadius: "6px",
   cursor: "pointer",
-  fontWeight: "600",
-  fontSize: "13px",
+  fontWeight: 600,
+  fontSize: "12px",
 };
 
 const inputStyle = {
-  width: "140px",
-  padding: "8px",
+  width: "100%",
+  padding: "7px 9px",
   border: "1px solid #cbd5e1",
   borderRadius: "6px",
   boxSizing: "border-box",
+  fontSize: "13px",
+};
+
+const cellStyle = {
+  padding: "8px 10px",
+  fontSize: "12px",
+  borderBottom: "1px solid #e2e8f0",
+  whiteSpace: "nowrap",
 };
 
 export default function DSACodes() {
@@ -36,12 +57,12 @@ export default function DSACodes() {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
 
-      if (saved) {
+      if (saved !== null) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed)) return parsed;
       }
     } catch {
-      // Use sample records if browser storage is unavailable.
+      // Fall back to initial records.
     }
 
     return dsas.map((record) => ({ ...record }));
@@ -67,12 +88,20 @@ export default function DSACodes() {
     }
   };
 
+  const startAdd = () => {
+    setEditing({
+      ...emptyRecord(),
+      isNew: true,
+    });
+    setMessage("");
+  };
+
   const startEdit = (record) => {
     setEditing({
       ...record,
       originalCode: record.code,
+      isNew: false,
     });
-
     setMessage("");
   };
 
@@ -83,38 +112,62 @@ export default function DSACodes() {
     }));
   };
 
-  const saveEdit = () => {
+  const saveRecord = (event) => {
+    event.preventDefault();
+
     if (!editing) return;
 
-    if (!editing.name.trim()) {
-      setMessage("Partner name is required.");
+    const code = String(editing.code ?? "").trim();
+    const name = String(editing.name ?? "").trim();
+
+    if (!code || !name) {
+      setMessage("DSA Code and Partner Name are required.");
       return;
     }
 
-    const updated = records.map((record) =>
-      record.code === editing.originalCode
-        ? {
-            ...record,
-            name: editing.name.trim(),
-            state: editing.state.trim(),
-            district: editing.district.trim(),
-            city: editing.city.trim(),
-            branch: editing.branch.trim(),
-            bank: editing.bank.trim(),
-            product: editing.product.trim(),
-            manager: editing.manager.trim(),
-          }
-        : record
+    const duplicate = records.some(
+      (record) =>
+        String(record.code).toLowerCase() ===
+          code.toLowerCase() &&
+        (editing.isNew ||
+          record.code !== editing.originalCode)
     );
+
+    if (duplicate) {
+      setMessage("This DSA code already exists.");
+      return;
+    }
+
+    const cleaned = {
+      ...editing,
+      code,
+      name,
+    };
+
+    columns.forEach(([field]) => {
+      cleaned[field] = String(
+        editing[field] ?? ""
+      ).trim();
+    });
+
+    delete cleaned.originalCode;
+    delete cleaned.isNew;
+
+    let updated;
+
+    if (editing.isNew) {
+      updated = [...records, cleaned];
+    } else {
+      updated = records.map((record) =>
+        record.code === editing.originalCode
+          ? cleaned
+          : record
+      );
+    }
 
     if (saveRecords(updated)) {
       setEditing(null);
     }
-  };
-
-  const cancelEdit = () => {
-    setEditing(null);
-    setMessage("Editing cancelled.");
   };
 
   const toggleStatus = (code) => {
@@ -135,111 +188,251 @@ export default function DSACodes() {
 
     return [
       record.code,
-      record.name,
-      record.state,
-      record.district,
-      record.city,
-      record.branch,
-      record.bank,
-      record.product,
-      record.manager,
+      ...columns.map(([field]) => record[field]),
     ]
+      .map((value) => String(value ?? ""))
       .join(" ")
       .toLowerCase()
       .includes(query);
   });
 
+  const activeCount = records.filter(
+    (record) => record.active
+  ).length;
+
   return (
     <main
       style={{
-        padding: "24px",
+        padding: "16px",
         background: "#f8fafc",
-        minHeight: "100vh",
         color: "#0f172a",
+        width: "100%",
+        boxSizing: "border-box",
       }}
     >
-      <h1>DSA Code Management</h1>
-
-      <p style={{ color: "#64748b" }}>
-        Manage DSA partners, locations, bank assignments
-        and activation status.
-      </p>
-
+      {/* HEADER */}
       <div
         style={{
-          display: "grid",
-          gridTemplateColumns:
-            "repeat(auto-fit, minmax(180px, 1fr))",
-          gap: "16px",
-          marginTop: "25px",
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          gap: "12px",
+          flexWrap: "wrap",
+          marginBottom: "14px",
+        }}
+      >
+        <div>
+          <h2
+            style={{
+              margin: 0,
+              fontSize: "22px",
+              color: "#0a1f4d",
+            }}
+          >
+            DSA Codes
+          </h2>
+
+          <p
+            style={{
+              color: "#64748b",
+              fontSize: "12px",
+              margin: "5px 0 0",
+            }}
+          >
+            Manage DSA partners and bank assignments.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={startAdd}
+          disabled={editing !== null}
+          style={{
+            ...buttonStyle,
+            background: "#0a1f4d",
+            color: "white",
+            padding: "9px 14px",
+            opacity: editing ? 0.5 : 1,
+          }}
+        >
+          + Add DSA Code
+        </button>
+      </div>
+
+      {/* COMPACT SUMMARY */}
+      <div
+        style={{
+          display: "flex",
+          gap: "10px",
+          flexWrap: "wrap",
+          marginBottom: "14px",
         }}
       >
         {[
-          ["Total DSA Partners", records.length],
-          [
-            "Active Partners",
-            records.filter((record) => record.active).length,
-          ],
-          [
-            "Inactive Partners",
-            records.filter((record) => !record.active).length,
-          ],
+          ["Total", records.length],
+          ["Active", activeCount],
+          ["Inactive", records.length - activeCount],
         ].map(([label, value]) => (
           <div
             key={label}
             style={{
               background: "white",
-              padding: "20px",
-              borderRadius: "14px",
-              boxShadow: "0 3px 12px rgba(0,0,0,0.06)",
+              border: "1px solid #e2e8f0",
+              borderRadius: "8px",
+              padding: "9px 14px",
+              minWidth: "100px",
+              display: "flex",
+              gap: "10px",
+              alignItems: "center",
             }}
           >
-            <p style={{ color: "#64748b", margin: 0 }}>
-              {label}
-            </p>
-
-            <h2
+            <span
               style={{
-                marginBottom: 0,
+                fontSize: "12px",
+                color: "#64748b",
+              }}
+            >
+              {label}
+            </span>
+
+            <strong
+              style={{
+                fontSize: "17px",
                 color: "#0a1f4d",
               }}
             >
               {value}
-            </h2>
+            </strong>
           </div>
         ))}
       </div>
 
+      {/* ADD / EDIT FORM */}
+      {editing && (
+        <form
+          onSubmit={saveRecord}
+          style={{
+            background: "white",
+            border: "1px solid #e2e8f0",
+            borderRadius: "10px",
+            padding: "16px",
+            marginBottom: "14px",
+          }}
+        >
+          <h3
+            style={{
+              margin: "0 0 14px",
+              fontSize: "16px",
+              color: "#0a1f4d",
+            }}
+          >
+            {editing.isNew
+              ? "Add New DSA Code"
+              : "Edit DSA Record"}
+          </h3>
+
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns:
+                "repeat(auto-fit, minmax(180px, 1fr))",
+              gap: "12px",
+            }}
+          >
+            <label style={{ fontSize: "12px" }}>
+              DSA Code
+              <input
+                required
+                value={editing.code ?? ""}
+                disabled={!editing.isNew}
+                onChange={(e) =>
+                  updateField("code", e.target.value)
+                }
+                style={inputStyle}
+              />
+            </label>
+
+            {columns.map(([field, label]) => (
+              <label
+                key={field}
+                style={{ fontSize: "12px" }}
+              >
+                {label}
+
+                <input
+                  required={field === "name"}
+                  value={editing[field] ?? ""}
+                  onChange={(e) =>
+                    updateField(field, e.target.value)
+                  }
+                  style={inputStyle}
+                />
+              </label>
+            ))}
+          </div>
+
+          <div
+            style={{
+              display: "flex",
+              gap: "8px",
+              marginTop: "14px",
+            }}
+          >
+            <button
+              type="submit"
+              style={{
+                ...buttonStyle,
+                background: "#16a34a",
+                color: "white",
+              }}
+            >
+              Save
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setEditing(null);
+                setMessage("");
+              }}
+              style={{
+                ...buttonStyle,
+                background: "#64748b",
+                color: "white",
+              }}
+            >
+              Cancel
+            </button>
+          </div>
+        </form>
+      )}
+
+      {/* SEARCH */}
       <input
         type="search"
-        placeholder="Search DSA code, partner, location or bank..."
+        placeholder="Search DSA code, partner or bank..."
         value={search}
-        onChange={(event) => setSearch(event.target.value)}
+        onChange={(e) => setSearch(e.target.value)}
         style={{
-          padding: "12px",
-          width: "100%",
-          maxWidth: "450px",
-          boxSizing: "border-box",
-          margin: "25px 0",
-          border: "1px solid #cbd5e1",
-          borderRadius: "10px",
-          fontSize: "15px",
+          ...inputStyle,
+          maxWidth: "340px",
+          marginBottom: "14px",
+          background: "white",
         }}
       />
 
+      {/* COMPACT TABLE */}
       <section
         style={{
           background: "white",
-          padding: "20px",
-          borderRadius: "16px",
-          boxShadow: "0 4px 16px rgba(0,0,0,0.06)",
+          border: "1px solid #e2e8f0",
+          borderRadius: "10px",
           overflowX: "auto",
         }}
       >
         <table
           style={{
             width: "100%",
-            minWidth: "1250px",
             borderCollapse: "collapse",
             textAlign: "left",
           }}
@@ -251,181 +444,106 @@ export default function DSACodes() {
                 color: "white",
               }}
             >
-              <th style={{ padding: "14px" }}>
-                DSA Code
-              </th>
+              <th style={cellStyle}>DSA Code</th>
 
               {columns.map(([field, label]) => (
-                <th key={field} style={{ padding: "14px" }}>
+                <th key={field} style={cellStyle}>
                   {label}
                 </th>
               ))}
 
-              <th style={{ padding: "14px" }}>
-                Status
-              </th>
-
-              <th style={{ padding: "14px" }}>
-                Actions
-              </th>
+              <th style={cellStyle}>Status</th>
+              <th style={cellStyle}>Actions</th>
             </tr>
           </thead>
 
           <tbody>
-            {filtered.map((record) => {
-              const isEditing =
-                editing?.originalCode === record.code;
-
-              return (
-                <tr
-                  key={record.code}
+            {filtered.map((record) => (
+              <tr key={record.code}>
+                <td
                   style={{
-                    borderBottom: "1px solid #e2e8f0",
-                    background: isEditing
-                      ? "#f0fdf4"
-                      : "white",
+                    ...cellStyle,
+                    fontWeight: 600,
                   }}
                 >
-                  <td
+                  {record.code}
+                </td>
+
+                {columns.map(([field]) => (
+                  <td key={field} style={cellStyle}>
+                    {record[field] || "-"}
+                  </td>
+                ))}
+
+                <td style={cellStyle}>
+                  <span
                     style={{
-                      padding: "12px",
-                      fontWeight: "600",
+                      color: record.active
+                        ? "#166534"
+                        : "#991b1b",
+                      fontWeight: 600,
                     }}
                   >
-                    {record.code}
-                  </td>
+                    {record.active
+                      ? "Active"
+                      : "Inactive"}
+                  </span>
+                </td>
 
-                  {columns.map(([field]) => (
-                    <td
-                      key={field}
-                      style={{ padding: "10px" }}
-                    >
-                      {isEditing ? (
-                        <input
-                          aria-label={field}
-                          value={editing[field] ?? ""}
-                          onChange={(event) =>
-                            updateField(
-                              field,
-                              event.target.value
-                            )
-                          }
-                          style={inputStyle}
-                        />
-                      ) : (
-                        record[field] || "-"
-                      )}
-                    </td>
-                  ))}
-
-                  <td style={{ padding: "12px" }}>
-                    <span
+                <td style={cellStyle}>
+                  <div
+                    style={{
+                      display: "flex",
+                      gap: "6px",
+                    }}
+                  >
+                    <button
+                      type="button"
+                      disabled={editing !== null}
+                      onClick={() => startEdit(record)}
                       style={{
-                        padding: "6px 10px",
-                        borderRadius: "20px",
+                        ...buttonStyle,
+                        background: "#2563eb",
+                        color: "white",
+                        opacity: editing ? 0.5 : 1,
+                      }}
+                    >
+                      Edit
+                    </button>
+
+                    <button
+                      type="button"
+                      disabled={editing !== null}
+                      onClick={() =>
+                        toggleStatus(record.code)
+                      }
+                      style={{
+                        ...buttonStyle,
                         background: record.active
-                          ? "#dcfce7"
-                          : "#fee2e2",
-                        color: record.active
-                          ? "#166534"
-                          : "#991b1b",
-                        fontWeight: "600",
+                          ? "#dc2626"
+                          : "#16a34a",
+                        color: "white",
+                        opacity: editing ? 0.5 : 1,
                       }}
                     >
                       {record.active
-                        ? "Active"
-                        : "Inactive"}
-                    </span>
-                  </td>
-
-                  <td style={{ padding: "12px" }}>
-                    <div
-                      style={{
-                        display: "flex",
-                        gap: "8px",
-                      }}
-                    >
-                      {isEditing ? (
-                        <>
-                          <button
-                            type="button"
-                            onClick={saveEdit}
-                            style={{
-                              ...buttonStyle,
-                              background: "#16a34a",
-                              color: "white",
-                            }}
-                          >
-                            Save
-                          </button>
-
-                          <button
-                            type="button"
-                            onClick={cancelEdit}
-                            style={{
-                              ...buttonStyle,
-                              background: "#64748b",
-                              color: "white",
-                            }}
-                          >
-                            Cancel
-                          </button>
-                        </>
-                      ) : (
-                        <>
-                          <button
-                            type="button"
-                            onClick={() =>
-                              startEdit(record)
-                            }
-                            disabled={editing !== null}
-                            style={{
-                              ...buttonStyle,
-                              background: "#2563eb",
-                              color: "white",
-                              opacity:
-                                editing !== null ? 0.5 : 1,
-                            }}
-                          >
-                            Edit
-                          </button>
-
-                          <button
-                            type="button"
-                            onClick={() =>
-                              toggleStatus(record.code)
-                            }
-                            disabled={editing !== null}
-                            style={{
-                              ...buttonStyle,
-                              background: record.active
-                                ? "#dc2626"
-                                : "#16a34a",
-                              color: "white",
-                              opacity:
-                                editing !== null ? 0.5 : 1,
-                            }}
-                          >
-                            {record.active
-                              ? "Deactivate"
-                              : "Activate"}
-                          </button>
-                        </>
-                      )}
-                    </div>
-                  </td>
-                </tr>
-              );
-            })}
+                        ? "Deactivate"
+                        : "Activate"}
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            ))}
 
             {filtered.length === 0 && (
               <tr>
                 <td
                   colSpan={columns.length + 3}
                   style={{
-                    padding: "30px",
+                    padding: "20px",
                     textAlign: "center",
                     color: "#64748b",
+                    fontSize: "13px",
                   }}
                 >
                   No DSA records found.
@@ -440,7 +558,8 @@ export default function DSACodes() {
         role="status"
         aria-live="polite"
         style={{
-          marginTop: "20px",
+          marginTop: "12px",
+          fontSize: "12px",
           color: "#166534",
         }}
       >
@@ -449,8 +568,8 @@ export default function DSACodes() {
 
       <p
         style={{
-          marginTop: "20px",
-          fontSize: "13px",
+          marginTop: "10px",
+          fontSize: "11px",
           color: "#64748b",
         }}
       >

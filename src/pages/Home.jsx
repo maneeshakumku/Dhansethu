@@ -1,71 +1,33 @@
-import Logo from "../Logo";
-import "./Home.css";
-
-const services = [
-  ["⌂", "Home Loans", "Explore financing options for a new home."],
-  ["▤", "Loan Against Property", "Financing against eligible property."],
-  ["▥", "Business Loans", "Options to support business needs."],
-  ["◇", "Personal Loans", "Financing for personal goals."],
+import { useMemo, useState } from 'react';
+import './Home.css';
+const phone = '916300988789';
+const wa = (text) => `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
+const loans = [
+ ['Home Loans','For buying or building your home, with guidance on eligibility, documents and repayment.'],
+ ['Business Loans','Working capital and growth finance suited to your business profile.'],
+ ['Personal Loans','For personal requirements, with repayment options explained clearly.'],
+ ['Loan Against Property','Explore finance backed by residential or commercial property.'],
+ ['Vehicle Loans','Finance options for new or used cars and commercial vehicles.'],
+ ['Education Loans','Explore funding for studies in India or abroad.']
 ];
-
-export default function Home({ signedIn = false }) {
-  const jump = (id) => (event) => {
-    event.preventDefault();
-    document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
-  };
-
-  return (
-    <div className="ds-home">
-      <header className="ds-public-nav">
-        <a href="#/" aria-label="Dhan Setu home"><Logo /></a>
-        <nav aria-label="Homepage navigation">
-          <a href="#services" onClick={jump("services")}>Loan Services</a>
-          <a href="#contact" onClick={jump("contact")}>Contact</a>
-          <a className="ds-login" href={signedIn ? "#/dashboard" : "#/login"}>
-            {signedIn ? "Dashboard" : "Staff Login"}
-          </a>
-        </nav>
-      </header>
-
-      <main>
-        <section className="ds-hero">
-          <div className="ds-hero-text">
-            <span className="ds-kicker">DHAN SETU LOAN SERVICES</span>
-            <h1>Your Ambitions Deserve a <em>Stronger Financial Future.</em></h1>
-            <p>From home ownership to business growth, explore loan solutions with guidance at every step.</p>
-            <div className="ds-actions">
-              <a className="ds-btn ds-gold" href="#services" onClick={jump("services")}>Explore Loan Solutions</a>
-              <a className="ds-btn ds-outline" href="#contact" onClick={jump("contact")}>Speak to an Adviser</a>
-            </div>
-          </div>
-          <div className="ds-hero-photo"><img src="/images/home-hero.png" alt="Illustrative family outside a modern home" /></div>
-        </section>
-
-        <section className="ds-services" id="services">
-          <h2>Financial Solutions for Every Milestone</h2>
-          <div className="ds-service-grid">
-            {services.map(([icon, title, text]) => (
-              <article className="ds-service" key={title}>
-                <span className="ds-icon" aria-hidden="true">{icon}</span>
-                <h3>{title}</h3><p>{text}</p>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        <section className="ds-contact" id="contact">
-          <div><h2>Let's Talk About Your Financial Goals</h2><p>Our team can discuss available loan options and next steps.</p></div>
-          <div className="ds-actions">
-            <a className="ds-btn ds-gold" href="tel:+916300988789">Call +91 6300988789</a>
-            <a className="ds-btn ds-outline" href="mailto:dhansetuloanservicespvtltd@gmail.com?subject=Dhan%20Setu%20Loan%20Enquiry">Email an Adviser</a>
-          </div>
-        </section>
-      </main>
-      <footer className="ds-footer">
-        <p>8-3-315/7/1, B R Raju Building, Maruthi Nagar, Yousufguda, Hyderabad, Telangana – 500045</p>
-        <p>Loan approval, rates and terms depend on lender eligibility and policies.</p>
-        <small>Visual in this file was generated with Microsoft Copilot.</small>
-      </footer>
-    </div>
-  );
+const money = n => '₹' + Math.round(n).toLocaleString('en-IN');
+export default function Home({signedIn=false}) {
+ const [amount,setAmount]=useState(1000000), [rate,setRate]=useState(10.5), [tenure,setTenure]=useState(5), [unit,setUnit]=useState('Years');
+ const [name,setName]=useState(''),[loan,setLoan]=useState('Home Loans'),[needed,setNeeded]=useState('');
+ const months=unit==='Years'?Math.round(tenure*12):Math.round(tenure);
+ const emi=useMemo(()=>{const p=Number(amount), r=Number(rate)/1200, n=months; if(!Number.isFinite(p)||p<=0||n<=0)return 0;return r===0?p/n:p*r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1);},[amount,rate,months]);
+ const total=emi*months;
+ const enquiry=wa(`Hello Dhan Setu, my name is ${name.trim() || 'a prospective customer'}. I am interested in ${loan}.${needed.trim()?` Approximate loan amount: ${needed.trim()}.`:''} Please contact me.`);
+ return <div className="dh-home" id="top">
+  <header className="dh-header"><a href="#top" className="dh-brand"><strong>DHAN SETU</strong><small>LOAN SERVICES PVT LTD</small></a><nav aria-label="Main navigation"><a href="#loans">Loans</a><a href="#why">Why us</a><a href="#emi">EMI Calculator</a><a href="#contact">Contact</a><a href={signedIn?'#/dashboard':'#/login'}>Staff Login</a></nav><a className="dh-call" href="tel:+916300988789">Call 63009 88789</a></header>
+  <main>
+   <section className="dh-hero"><div className="dh-wrap dh-hero-grid"><div><span className="dh-eyebrow">Telangana · Andhra Pradesh · Karnataka · Tamil Nadu</span><h1>Bridging Your <em>Financial Dreams</em></h1><p>Dhan Setu Loan Services Pvt Ltd helps you explore home, business, personal and other loans with clear guidance from your first call through lender review and disbursal.</p><div className="dh-actions"><a className="dh-btn dh-gold" href="tel:+916300988789">Call 63009 88789</a><a className="dh-btn dh-outline" href={wa('Hello Dhan Setu, I would like to enquire about a loan.')} target="_blank" rel="noopener noreferrer">WhatsApp us</a></div><div className="dh-facts"><span>Six loan types</span><span>Personal guidance</span><span>Serving 4 states</span><span>Office: Yousufguda, Hyderabad</span></div></div><figure className="dh-photo"><img src="/images/dhan-setu-director.png" alt="Dhan Setu branded office portrait"/><figcaption>Krishna · Managing Director</figcaption></figure></div></section>
+   <section id="loans" className="dh-section dh-wrap"><span className="dh-tag">OUR LOAN SERVICES</span><h2>Finance for every milestone</h2><p>Whatever your goal, speak with us first. Select a loan to enquire on WhatsApp.</p><div className="dh-loans">{loans.map(([title,desc],i)=><article className="dh-card" key={title}><span className="dh-index">{String(i+1).padStart(2,'0')}</span><h3>{title}</h3><p>{desc}</p><a href={wa(`Hello Dhan Setu, I would like to know about ${title}.`)} target="_blank" rel="noopener noreferrer">Ask about {title} →</a></article>)}</div></section>
+   <section className="dh-band"><div className="dh-wrap"><h2>Serving four states</h2><p>Telangana · Andhra Pradesh · Karnataka · Tamil Nadu</p><small>Office: Yousufguda, Hyderabad</small></div></section>
+   <section id="why" className="dh-section dh-wrap"><span className="dh-tag">WHY DHAN SETU</span><h2>Clear guidance, personal support</h2><div className="dh-benefits">{[['One person, start to finish','Speak directly with Krishna, Managing Director.'],['Options explained clearly','Understand eligibility, repayment and the next steps.'],['Help with paperwork','Guidance on documents and the lender review process.'],['Four-state service','Enquiries welcomed across Telangana, Andhra Pradesh, Karnataka and Tamil Nadu.']].map(([a,b])=><div key={a}><h3>{a}</h3><p>{b}</p></div>)}</div></section>
+   <section id="emi" className="dh-section dh-soft"><div className="dh-wrap"><span className="dh-tag">EMI CALCULATOR</span><h2>Estimate your monthly instalment</h2><div className="dh-emi"><div className="dh-fields"><label>Loan amount (₹)<input type="number" min="50000" max="500000000" step="10000" value={amount} onChange={e=>setAmount(Math.min(500000000,Math.max(50000,Number(e.target.value)||50000)))}/></label><input aria-label="Loan amount slider" type="range" min="50000" max="500000000" step="10000" value={amount} onChange={e=>setAmount(Number(e.target.value))}/><label>Annual interest rate (%)<input type="number" min="0" max="24" step="0.1" value={rate} onChange={e=>setRate(Math.min(24,Math.max(0,Number(e.target.value)||0)))}/></label><label>Tenure <select value={unit} onChange={e=>{setUnit(e.target.value);setTenure(e.target.value==='Years'?5:60);}}><option>Years</option><option>Months</option></select><input type="number" min="1" max={unit==='Years'?30:360} value={tenure} onChange={e=>setTenure(Math.min(unit==='Years'?30:360,Math.max(1,Number(e.target.value)||1)))}/></label></div><div className="dh-result" aria-live="polite"><small>Estimated monthly EMI</small><strong>{money(emi)}</strong><p>for {months} months</p><dl><div><dt>Principal</dt><dd>{money(amount)}</dd></div><div><dt>Total interest</dt><dd>{money(Math.max(0,total-amount))}</dd></div><div><dt>Total payable</dt><dd>{money(total)}</dd></div></dl><a className="dh-btn dh-gold" href={wa(`Hello Dhan Setu, please advise on a loan of ${money(amount)} at ${rate}% for ${months} months. Estimated EMI ${money(emi)}.`)} target="_blank" rel="noopener noreferrer">Ask about this EMI on WhatsApp</a></div></div><p className="dh-note">Estimates only. Actual rates, eligibility, repayment and approval depend on the lender.</p></div></section>
+   <section className="dh-section dh-wrap"><h2>How it works</h2><div className="dh-steps">{[['Talk to us','Tell us what you need.'],['Compare options','Understand suitable options and repayment.'],['Apply','Prepare and submit documents for lender review.'],['Get funded','Disbursal follows lender approval.']].map(([a,b],i)=><div key={a}><b>{i+1}</b><h3>{a}</h3><p>{b}</p></div>)}</div></section>
+   <section id="contact" className="dh-section dh-contact"><div className="dh-wrap dh-contact-grid"><div><span className="dh-tag">TALK TO US TODAY</span><h2>One conversation can get you started</h2><p><strong>Krishna</strong> · Managing Director</p><p><a href="tel:+916300988789">63009 88789</a></p><p>3rd Floor, Front Block, 8-3-315/7/1, Yousuf Guda Road, Yousufguda, Hyderabad, Telangana 500045</p><p>Monday – Saturday, 9:30 AM – 6:30 PM</p><div className="dh-actions"><a className="dh-btn dh-gold" href="tel:+916300988789">Call now</a><a className="dh-btn dh-outline" href={wa('Hello Dhan Setu, I would like to discuss a loan.')} target="_blank" rel="noopener noreferrer">WhatsApp</a></div></div><form className="dh-enquiry" onSubmit={e=>{e.preventDefault();window.open(enquiry,'_blank','noopener,noreferrer');}}><h3>Send a quick enquiry</h3><label>Your name<input required value={name} onChange={e=>setName(e.target.value)}/></label><label>Loan you are interested in<select value={loan} onChange={e=>setLoan(e.target.value)}>{loans.map(([title])=><option key={title}>{title}</option>)}<option>Not sure — please advise</option></select></label><label>Approximate amount (optional)<input value={needed} onChange={e=>setNeeded(e.target.value)} placeholder="e.g. ₹10 lakh"/></label><button className="dh-btn dh-gold" type="submit">Send on WhatsApp</button></form></div></section>
+  </main><footer className="dh-footer"><div className="dh-wrap"><strong>DHAN SETU LOAN SERVICES PVT LTD</strong><p>Bridging Your Financial Dreams · Hyderabad</p><p>Telangana · Andhra Pradesh · Karnataka · Tamil Nadu</p><p>© 2026 Dhan Setu Loan Services Pvt Ltd. All rights reserved.</p><small>Loan assistance only. Approval, rates and terms are decided by lenders and are subject to eligibility and verification. EMI figures are estimates, not offers or guarantees.</small></div></footer>
+ </div>;
 }

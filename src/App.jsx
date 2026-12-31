@@ -14,31 +14,16 @@ import Banks from "./pages/Banks";
 import Admin from "./pages/Admin";
 import ModulePage from "./pages/ModulePage";
 import PortalLayout from "./PortalLayout";
-import Invoices from "./pages/Invoices";
+import Invoice from "./pages/Invoice";
+import HR from "./pages/HR";
 
 // Menu follows the client's final portal menu, in the same order
 const PORTAL = {
   "/dashboard": { label: "Dashboard", el: <Dashboard /> },
   "/hr": {
-    label: "HR",
-    el: <ModulePage title="HR" summary="Employee records, attendance and leave in one place."
-      features={["Employee login and employee master", "Attendance and leave management", "Payslips and HR reports", "Employee documents and role-based access"]} />,
-  },
-  "/pf": {
-    label: "PF",
-    el: <ModulePage title="PF" summary="Provident fund records for every employee."
-      features={["PF details", "Contribution tracking", "PF history"]} />,
-  },
-  "/esi": {
-    label: "ESI",
-    el: <ModulePage title="ESI" summary="Employee State Insurance records for every employee."
-      features={["ESI details", "Contribution tracking", "ESI history"]} />,
-  },
-  "/payroll": {
-    label: "Payroll",
-    el: <ModulePage title="Payroll" summary="Monthly salary processing linked to attendance, PF and ESI."
-      features={["Payroll processing", "Payslip generation", "PF and ESI deductions", "Payroll reports"]} />,
-  },
+  label: "HR",
+  el: <HR />,
+},
   "/crm": { label: "CRM", el: <CRM /> },
   "/customers": { label: "Customers", el: <Customers /> },
   "/loans": { label: "Loans", el: <LoanPipeline /> },
@@ -47,9 +32,9 @@ const PORTAL = {
     el: <ModulePage title="Accounts" summary="Money in and out, with receivables and payables."
       features={["Bank payouts", "Expenses", "Receivables and payables", "Commission and payment status", "Monthly accounts and MIS reports"]} />,
   },
-  "/invoice": {
-  label: "Invoices",
-  el: <Invoices />,
+ "/invoice": {
+  label: "Invoice",
+  el: <Invoice />,
 },
   "/banks": { label: "Banks", el: <Banks /> },
   "/policies": { label: "Bank Policies", el: <BankPolicies /> },
